@@ -1,6 +1,6 @@
 import { test } from '@playwright/test';
-import { Gateway602Page } from '../pages/gateway602.page';
-import { captureScreenshot } from '../utils/screenshot';
+import { Gateway602Page } from '../../pages/cong-thu-ho/gateway602.page';
+import { captureScreenshot } from '../../utils/screenshot';
 
 test.describe('Gateway602 - Cổng thu hộ', () => {
   test('TC01 - Đăng nhập Cổng thu hộ thành công', async ({ page }, testInfo) => {

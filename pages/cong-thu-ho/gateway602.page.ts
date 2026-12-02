@@ -1,5 +1,5 @@
 import { expect, Locator, Page } from '@playwright/test';
-import { LoginPage } from './login.page';
+import { LoginPage } from '../login/login.page';
 
 export interface Gateway602LoginOptions {
   username: string;
