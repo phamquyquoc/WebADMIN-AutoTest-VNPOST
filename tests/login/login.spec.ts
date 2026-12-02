@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { LoginPage } from '../pages/login.page';
-import { captureScreenshot } from '../utils/screenshot';
+import { LoginPage } from '../../pages/login/login.page';
+import { captureScreenshot } from '../../utils/screenshot';
 
 test.describe('Trang đăng nhập - Kiểm thử Username và Password', () => {
   let loginPage: LoginPage;

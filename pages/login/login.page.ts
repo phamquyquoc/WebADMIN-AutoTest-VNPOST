@@ -63,6 +63,7 @@ export class LoginPage {
       .filter({ hasText: applicationName })
       .first();
     await option.waitFor({ state: 'visible', timeout: 10000 });
+    await option.scrollIntoViewIfNeeded();
     await option.click();
   }
 
