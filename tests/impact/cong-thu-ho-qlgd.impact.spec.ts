@@ -1,23 +1,23 @@
 import { expect, test } from '@playwright/test';
-import { VanHanhDichVuPage } from '../../pages/van-hanh-dich-vu/van-hanh-dich-vu.page';
+import { Gateway602Page } from '../../pages/cong-thu-ho/gateway602.page';
 import { captureScreenshot } from '../../utils/screenshot';
 
 const CORE_TABLE_HEADERS = [
   'STT',
   'Mã giao dịch',
+  'Mã nghiệp vụ',
   'Thời gian giao dịch',
-  'Dịch vụ',
-  'Tổng tiền (đ)',
+  'Giá trị giao dịch (đ)',
   'Trạng thái',
 ];
 
-test.describe('Vận hành dịch vụ - Check ảnh hưởng Quản lý giao dịch (STG / PROD) @impact', () => {
-  test('IMPACT-01 - Tải trang Kênh quầy không lỗi runtime/5xx và hiển thị đầy đủ UI cốt lõi', async ({ page }, testInfo) => {
+test.describe('Cổng thu hộ - Check ảnh hưởng Quản lý giao dịch (STG / PROD) @impact', () => {
+  test('IMPACT-CTH-01 - Tải trang Quản lý giao dịch không lỗi runtime/5xx và hiển thị đầy đủ UI cốt lõi', async ({ page }, testInfo) => {
     const envName = (process.env.TEST_ENV || 'stg').toUpperCase();
     const username = process.env.TEST_USERNAME || '';
     const password = process.env.TEST_PASSWORD || '';
     const otp = process.env.TEST_OTP || '111111';
-    const year = process.env.TEST_YEAR || VanHanhDichVuPage.DEFAULT_YEAR;
+    const year = process.env.TEST_YEAR || Gateway602Page.DEFAULT_YEAR;
 
     test.skip(
       !username || !password,
@@ -33,9 +33,9 @@ test.describe('Vận hành dịch vụ - Check ảnh hưởng Quản lý giao d�
       }
     });
 
-    const vhdvPage = new VanHanhDichVuPage(page);
-    await vhdvPage.login({ username, password, otp, year });
-    const qlgdPage = await vhdvPage.gotoQuanLyGiaoDich();
+    const gateway602Page = new Gateway602Page(page);
+    await gateway602Page.loginToGateway602({ username, password, otp, year });
+    const qlgdPage = await gateway602Page.gotoQuanLyGiaoDich();
 
     // Bắt lỗi JS runtime trên chính màn hình Quản lý giao dịch (tránh nhiễu ở bước redirect SSO)
     page.on('pageerror', (err) => {
@@ -44,20 +44,22 @@ test.describe('Vận hành dịch vụ - Check ảnh hưởng Quản lý giao d�
 
     // 1. Kiểm tra các ô nhập điều kiện tìm kiếm chính
     await expect(qlgdPage.maGiaoDichInput).toBeVisible();
-    await expect(qlgdPage.soDienThoaiInput).toBeVisible();
+    await expect(qlgdPage.maGiaoDichMerchantInput).toBeVisible();
     await expect(qlgdPage.maYeuCauInput).toBeVisible();
-    await expect(qlgdPage.maThuChiHoInput).toBeVisible();
+    await expect(qlgdPage.soThamChieuInput).toBeVisible();
+    await expect(qlgdPage.soDienThoaiInput).toBeVisible();
     await expect(qlgdPage.tuNgayInput).toBeVisible();
     await expect(qlgdPage.denNgayInput).toBeVisible();
 
     // 2. Kiểm tra các dropdown lọc cốt lõi
-    for (const label of ['Dịch vụ', 'Loại giao dịch', 'Lĩnh vực', 'Trạng thái', 'Bưu điện tỉnh', 'Bưu cục']) {
+    for (const label of ['Mã nghiệp vụ', 'Merchant', 'Đối tác cung cấp dịch vụ', 'Dịch vụ', 'Loại giao dịch', 'Lĩnh vực', 'Trạng thái']) {
       await expect(qlgdPage.getSelectByLabel(label)).toBeVisible();
     }
 
     // 3. Kiểm tra các nút chức năng và bảng kết quả
     await expect(qlgdPage.nhapLaiButton).toBeVisible();
     await expect(qlgdPage.timKiemButton).toBeVisible();
+    await expect(qlgdPage.xuatPdfButton).toBeVisible();
     await expect(qlgdPage.xuatExcelButton).toBeVisible();
     await expect(qlgdPage.resultTable).toBeVisible();
 
@@ -70,8 +72,8 @@ test.describe('Vận hành dịch vụ - Check ảnh hưởng Quản lý giao d�
     await captureScreenshot(
       page,
       testInfo,
-      `IMPACT-QLGD-01-ui-${envName.toLowerCase()}`,
-      `[${envName}] Check ảnh hưởng QLGD - Giao diện Kênh quầy`
+      `IMPACT-CTH-QLGD-01-ui-${envName.toLowerCase()}`,
+      `[${envName}] Check ảnh hưởng Cổng thu hộ - Giao diện Quản lý giao dịch`
     );
 
     // 5. Không có lỗi JS runtime hoặc API 5xx
@@ -79,12 +81,12 @@ test.describe('Vận hành dịch vụ - Check ảnh hưởng Quản lý giao d�
     expect(serverErrors, `Phát hiện API lỗi 5xx trên ${envName}`).toEqual([]);
   });
 
-  test('IMPACT-02 - Kiểm tra thao tác Tìm kiếm (theo Mã nghiệp vụ nếu nhập), trạng thái bản ghi và Nhập lại', async ({ page }, testInfo) => {
+  test('IMPACT-CTH-02 - Kiểm tra thao tác Tìm kiếm (theo Mã nghiệp vụ nếu nhập), trạng thái bản ghi và Nhập lại', async ({ page }, testInfo) => {
     const envName = (process.env.TEST_ENV || 'stg').toUpperCase();
     const username = process.env.TEST_USERNAME || '';
     const password = process.env.TEST_PASSWORD || '';
     const otp = process.env.TEST_OTP || '111111';
-    const year = process.env.TEST_YEAR || VanHanhDichVuPage.DEFAULT_YEAR;
+    const year = process.env.TEST_YEAR || Gateway602Page.DEFAULT_YEAR;
     const maNghiepVu = (process.env.MA_NGHIEP_VU || '').trim();
 
     test.skip(
@@ -99,9 +101,9 @@ test.describe('Vận hành dịch vụ - Check ảnh hưởng Quản lý giao d�
       }
     });
 
-    const vhdvPage = new VanHanhDichVuPage(page);
-    await vhdvPage.login({ username, password, otp, year });
-    const qlgdPage = await vhdvPage.gotoQuanLyGiaoDich();
+    const gateway602Page = new Gateway602Page(page);
+    await gateway602Page.loginToGateway602({ username, password, otp, year });
+    const qlgdPage = await gateway602Page.gotoQuanLyGiaoDich();
 
     // 1. Nếu có nhập Mã nghiệp vụ -> chọn trong dropdown trước khi bấm Tìm kiếm
     if (maNghiepVu) {
@@ -109,6 +111,8 @@ test.describe('Vận hành dịch vụ - Check ảnh hưởng Quản lý giao d�
     }
 
     await qlgdPage.clickSearch();
+    await page.waitForTimeout(3000);
+    await qlgdPage.waitForTableLoaded();
     await expect(qlgdPage.resultTable).toBeVisible();
     await expect(qlgdPage.totalRecordsText).toBeVisible({ timeout: 20000 });
 
@@ -121,8 +125,8 @@ test.describe('Vận hành dịch vụ - Check ảnh hưởng Quản lý giao d�
     await captureScreenshot(
       page,
       testInfo,
-      `IMPACT-QLGD-02-search-${mnvSlug}-${envName.toLowerCase()}`,
-      `[${envName}] Check ảnh hưởng QLGD - Kết quả tìm kiếm (${maNghiepVu || 'Tất cả'})`
+      `IMPACT-CTH-QLGD-02-search-${mnvSlug}-${envName.toLowerCase()}`,
+      `[${envName}] Check ảnh hưởng Cổng thu hộ - Kết quả tìm kiếm (${maNghiepVu || 'Tất cả'})`
     );
 
     // 2. Kiểm tra trạng thái tất cả bản ghi trả về phải là "Thành công" (nếu có bản ghi Thất bại / khác Thành công -> FAIL)
@@ -132,7 +136,7 @@ test.describe('Vận hành dịch vụ - Check ảnh hưởng Quản lý giao d�
     );
     expect(
       nonSuccessRows,
-      `[${envName}] Phát hiện ${nonSuccessRows.length}/${statusRows.length} bản ghi không ở trạng thái "Thành công":\n` +
+      `[${envName}] Phát hiện ${nonSuccessRows.length}/${statusRows.length} bản ghi Cổng thu hộ không ở trạng thái "Thành công":\n` +
         nonSuccessRows
           .map((r) => `  - Dòng #${r.rowNumber} | Mã GD: ${r.maGiaoDich} | Trạng thái: ${r.trangThai}`)
           .join('\n')
@@ -144,7 +148,7 @@ test.describe('Vận hành dịch vụ - Check ảnh hưởng Quản lý giao d�
     await qlgdPage.clickReset();
     await expect(qlgdPage.maGiaoDichInput).toHaveValue('');
 
-    expect(serverErrors, `Phát hiện API lỗi 5xx khi thao tác QLGD trên ${envName}`).toEqual([]);
+    expect(serverErrors, `Phát hiện API lỗi 5xx khi thao tác QLGD Cổng thu hộ trên ${envName}`).toEqual([]);
   });
 });
 

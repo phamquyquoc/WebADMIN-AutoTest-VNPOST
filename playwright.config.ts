@@ -26,7 +26,7 @@ export default defineConfig({
   use: {
     baseURL: process.env.BASE_URL || 'https://qtbdvn-stg.postpay.vn',
     trace: 'on-first-retry',
-    screenshot: 'on',
+    screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     ignoreHTTPSErrors: true,
     actionTimeout: 15000,
@@ -35,7 +35,10 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1920, height: 1080 },
+      },
     },
   ],
 });
