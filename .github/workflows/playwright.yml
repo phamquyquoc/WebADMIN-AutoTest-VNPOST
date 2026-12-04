@@ -26,6 +26,13 @@ on:
           - login
           - gateway602
           - quan-ly-giao-dich
+          - impact
+          - qlgd-impact
+      ma_nghiep_vu:
+        description: 'Mã nghiệp vụ cần lọc cho QLGD Impact (để trống nếu chọn Tất cả)'
+        required: false
+        default: ''
+        type: string
 
 jobs:
   playwright-tests:
@@ -37,6 +44,7 @@ jobs:
     env:
       TEST_ENV: ${{ inputs.env || 'stg' }}
       TEST_SUITE: ${{ inputs.suite || 'all' }}
+      MA_NGHIEP_VU: ${{ inputs.ma_nghiep_vu || '' }}
       TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
       TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
       TEST_OTP: ${{ secrets.TEST_OTP }}
@@ -71,6 +79,12 @@ jobs:
               ;;
             quan-ly-giao-dich)
               node scripts/run-env.js "$TEST_ENV" tests/van-hanh-dich-vu/quan-ly-giao-dich/quan-ly-giao-dich.spec.ts
+              ;;
+            impact)
+              node scripts/run-env.js "$TEST_ENV" tests/impact
+              ;;
+            qlgd-impact)
+              node scripts/run-env.js "$TEST_ENV" tests/impact/quan-ly-giao-dich.impact.spec.ts
               ;;
             *)
               node scripts/run-env.js "$TEST_ENV"

@@ -31,6 +31,27 @@ npm run report:stg
 npm run report:prod
 ```
 
+## Chạy bộ Check ảnh hưởng (`tests/impact/`)
+
+```bash
+# Chạy toàn bộ folder check ảnh hưởng (terminal sẽ hỏi Mã nghiệp vụ trước khi chạy)
+npm run impact:dev
+npm run impact:stg
+npm run impact:prod
+
+# Chạy có mở trình duyệt (headed)
+npm run impact:stg:headed
+npm run impact:prod:headed
+
+# Chạy riêng check ảnh hưởng Quản lý giao dịch
+npm run impact:qlgd:stg
+npm run impact:qlgd:prod
+
+# Hoặc truyền thẳng Mã nghiệp vụ trên 1 dòng
+npm run impact:stg -- --ma-nghiep-vu=1311
+npm run impact:prod -- --ma-nghiep-vu=1311
+```
+
 Toàn bộ output được tách riêng theo môi trường (`dev`, `stg`, `prod`) để không ghi đè nhau:
 - `test-results/<env>/`
 - `playwright-report/<env>/`
