@@ -1,0 +1,95 @@
+name: Playwright AutoTest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      env:
+        description: 'Môi trường chạy test'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - dev
+          - stg
+          - prod
+      suite:
+        description: 'Bộ test cần chạy'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - login
+          - gateway602
+          - quan-ly-giao-dich
+
+jobs:
+  playwright-tests:
+    name: Run Playwright (${{ inputs.env || 'stg' }})
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+
+    env:
+      TEST_ENV: ${{ inputs.env || 'stg' }}
+      TEST_SUITE: ${{ inputs.suite || 'all' }}
+      TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+      TEST_OTP: ${{ secrets.TEST_OTP }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Type-check TypeScript
+        run: npx tsc --noEmit
+
+      - name: Run Playwright tests
+        run: |
+          case "$TEST_SUITE" in
+            login)
+              node scripts/run-env.js "$TEST_ENV" tests/login/login.spec.ts
+              ;;
+            gateway602)
+              node scripts/run-env.js "$TEST_ENV" tests/cong-thu-ho/gateway602.spec.ts
+              ;;
+            quan-ly-giao-dich)
+              node scripts/run-env.js "$TEST_ENV" tests/van-hanh-dich-vu/quan-ly-giao-dich/quan-ly-giao-dich.spec.ts
+              ;;
+            *)
+              node scripts/run-env.js "$TEST_ENV"
+              ;;
+          esac
+
+      - name: Upload Playwright HTML Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-${{ env.TEST_ENV }}
+          path: playwright-report/${{ env.TEST_ENV }}/
+          retention-days: 14
+
+      - name: Upload Screenshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ env.TEST_ENV }}
+          path: screenshots/${{ env.TEST_ENV }}/
+          retention-days: 14
+          if-no-files-found: ignore
+

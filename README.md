@@ -35,3 +35,15 @@ Toàn bộ output được tách riêng theo môi trường (`dev`, `stg`, `prod
 - `test-results/<env>/`
 - `playwright-report/<env>/`
 - `screenshots/<env>/`
+
+## Tự động chạy trên GitHub Actions
+
+Workflow được cấu hình tại `.github/workflows/playwright.yml`:
+- Tự động chạy khi **push** hoặc tạo **Pull Request** vào nhánh `main`.
+- Cho phép bấm chạy thủ công (**Run workflow**) trên tab **Actions** của GitHub với tùy chọn môi trường (`dev` / `stg` / `prod`) và bộ test (`all` / `login` / `gateway602` / `quan-ly-giao-dich`).
+- Tự động tải lên **Playwright HTML Report** và **Screenshots** ở mục Artifacts sau mỗi lần chạy.
+
+Để chạy các testcase cần đăng nhập (Gateway602, Quản lý giao dịch) trên GitHub Actions, thêm các Secrets sau trong **Settings → Secrets and variables → Actions**:
+- `TEST_USERNAME`
+- `TEST_PASSWORD`
+- `TEST_OTP` (ví dụ `111111`)
