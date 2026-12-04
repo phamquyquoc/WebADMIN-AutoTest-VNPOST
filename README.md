@@ -43,13 +43,21 @@ npm run impact:prod
 npm run impact:stg:headed
 npm run impact:prod:headed
 
-# Chạy riêng check ảnh hưởng Quản lý giao dịch
-npm run impact:qlgd:stg
-npm run impact:qlgd:prod
+# Chạy riêng check ảnh hưởng Quản lý giao dịch — Vận hành dịch vụ (VHDV)
+npm run impact:vhdv:qlgd:dev
+npm run impact:vhdv:qlgd:stg
+npm run impact:vhdv:qlgd:prod
+# (Thêm :headed để mở trình duyệt, ví dụ: npm run impact:vhdv:qlgd:stg:headed)
 
-# Hoặc truyền thẳng Mã nghiệp vụ trên 1 dòng
-npm run impact:stg -- --ma-nghiep-vu=1311
-npm run impact:prod -- --ma-nghiep-vu=1311
+# Chạy riêng check ảnh hưởng Quản lý giao dịch — Cổng thu hộ (CTH)
+npm run impact:cth:qlgd:dev
+npm run impact:cth:qlgd:stg
+npm run impact:cth:qlgd:prod
+# (Thêm :headed để mở trình duyệt, ví dụ: npm run impact:cth:qlgd:stg:headed)
+
+# Truyền thẳng Mã nghiệp vụ trên 1 dòng (không cần chờ hỏi)
+npm run impact:vhdv:qlgd:stg -- --ma-nghiep-vu=1311
+npm run impact:cth:qlgd:stg -- --ma-nghiep-vu=1311
 ```
 
 Toàn bộ output được tách riêng theo môi trường (`dev`, `stg`, `prod`) để không ghi đè nhau:

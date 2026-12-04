@@ -28,6 +28,7 @@ on:
           - quan-ly-giao-dich
           - impact
           - qlgd-impact
+          - cth-qlgd-impact
       ma_nghiep_vu:
         description: 'Mã nghiệp vụ cần lọc cho QLGD Impact (để trống nếu chọn Tất cả)'
         required: false
@@ -84,7 +85,10 @@ jobs:
               node scripts/run-env.js "$TEST_ENV" tests/impact
               ;;
             qlgd-impact)
-              node scripts/run-env.js "$TEST_ENV" tests/impact/quan-ly-giao-dich.impact.spec.ts
+              node scripts/run-env.js "$TEST_ENV" tests/impact/van-hanh-dich-vu-qlgd.impact.spec.ts
+              ;;
+            cth-qlgd-impact)
+              node scripts/run-env.js "$TEST_ENV" tests/impact/cong-thu-ho-qlgd.impact.spec.ts
               ;;
             *)
               node scripts/run-env.js "$TEST_ENV"

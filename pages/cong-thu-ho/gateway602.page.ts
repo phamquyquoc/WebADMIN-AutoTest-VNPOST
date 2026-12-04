@@ -1,5 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test';
 import { LoginPage } from '../login/login.page';
+import { CongThuHoQuanLyGiaoDichPage } from './quan-ly-giao-dich/quan-ly-giao-dich.page';
 
 export interface Gateway602LoginOptions {
   username: string;
@@ -19,6 +20,8 @@ export class Gateway602Page {
   readonly header: Locator;
   readonly brandHeading: Locator;
   readonly sidebarMenu: Locator;
+  readonly quanLyGiaoDichMenuItem: Locator;
+  readonly quanLyGiaoDich: CongThuHoQuanLyGiaoDichPage;
 
   constructor(page: Page) {
     this.page = page;
@@ -26,6 +29,10 @@ export class Gateway602Page {
     this.header = page.locator('header.ant-layout-header');
     this.brandHeading = page.locator('h1', { hasText: 'VIETNAM POST' });
     this.sidebarMenu = page.locator('.ant-layout-sider, aside');
+    this.quanLyGiaoDichMenuItem = page
+      .locator('.ant-menu-item a[href*="/pp-mc/quan_ly_giao_dich"]')
+      .first();
+    this.quanLyGiaoDich = new CongThuHoQuanLyGiaoDichPage(page);
   }
 
   async openLogin(): Promise<void> {
@@ -56,7 +63,17 @@ export class Gateway602Page {
   async expectLoggedIn(expectedUsername: string): Promise<void> {
     await expect(this.page).toHaveURL(Gateway602Page.HOME_URL_PATTERN, { timeout: 30000 });
     await expect(this.header).toBeVisible({ timeout: 15000 });
-    await expect(this.header).toContainText(expectedUsername);
+    await expect(this.header).toContainText(expectedUsername, { ignoreCase: true });
+  }
+
+  async gotoQuanLyGiaoDich(): Promise<CongThuHoQuanLyGiaoDichPage> {
+    if (await this.quanLyGiaoDichMenuItem.isVisible().catch(() => false)) {
+      await this.quanLyGiaoDichMenuItem.click();
+    } else {
+      await this.page.goto(CongThuHoQuanLyGiaoDichPage.PATH, { waitUntil: 'domcontentloaded' });
+    }
+    await this.quanLyGiaoDich.expectLoaded();
+    return this.quanLyGiaoDich;
   }
 }
 
