@@ -43,7 +43,7 @@ Workflow được cấu hình tại `.github/workflows/playwright.yml`:
 - Cho phép bấm chạy thủ công (**Run workflow**) trên tab **Actions** của GitHub với tùy chọn môi trường (`dev` / `stg` / `prod`) và bộ test (`all` / `login` / `gateway602` / `quan-ly-giao-dich`).
 - Tự động tải lên **Playwright HTML Report** và **Screenshots** ở mục Artifacts sau mỗi lần chạy.
 
-Để chạy các testcase cần đăng nhập (Gateway602, Quản lý giao dịch) trên GitHub Actions, thêm các Secrets sau trong **Settings → Secrets and variables → Actions**:
+Để chạy các testcase cần đăng nhập (Gateway602, Quản lý giao dịch) với tài khoản riêng cho từng môi trường trên GitHub Actions, tạo 3 **GitHub Environments** (`dev`, `stg`, `prod`) tại **Settings → Environments** và thêm các Secrets sau vào từng environment:
 - `TEST_USERNAME`
 - `TEST_PASSWORD`
 - `TEST_OTP` (ví dụ `111111`)
