@@ -36,12 +36,10 @@ export class VanHanhDichVuPage {
       .filter({ hasText: 'Quản lý giao dịch' })
       .first();
     this.kenhQuayMenuItem = page
-      .locator('.ant-menu-item')
-      .filter({ hasText: 'Kênh quầy' })
+      .locator('.ant-menu-item a[href="/pp-so/quan_ly_giao_dich"]')
       .first();
     this.sdkMenuItem = page
-      .locator('.ant-menu-item')
-      .filter({ hasText: 'SDK' })
+      .locator('.ant-menu-item a[href="/pp-so/quan_ly_giao_dich_sdk"]')
       .first();
 
     this.quanLyGiaoDich = new QuanLyGiaoDichPage(page);

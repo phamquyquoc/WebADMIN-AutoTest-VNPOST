@@ -20,6 +20,12 @@ export interface QuanLyGiaoDichFilter {
   buuCuc?: string;
 }
 
+export interface TransactionStatusRow {
+  rowNumber: number;
+  maGiaoDich: string;
+  trangThai: string;
+}
+
 export class QuanLyGiaoDichPage {
   static readonly PATH = '/pp-so/quan_ly_giao_dich';
   static readonly URL_PATTERN = /\/pp-so\/quan_ly_giao_dich/;
@@ -86,12 +92,24 @@ export class QuanLyGiaoDichPage {
   async selectDropdownByLabel(label: string, optionText: string): Promise<void> {
     const select = this.getSelectByLabel(label);
     await select.click();
+
+    // Hỗ trợ Ant Design Select có ô tìm kiếm bên trong (như Mã nghiệp vụ, Dịch vụ...)
+    const searchInput = select.locator('input.ant-select-search__field').first();
+    if (await searchInput.isVisible().catch(() => false)) {
+      await searchInput.fill(optionText);
+    }
+
     const option = this.page
       .locator('.ant-select-dropdown:visible li[role="option"]')
       .filter({ hasText: optionText })
       .first();
+    await option.waitFor({ state: 'visible', timeout: 10000 });
     await option.scrollIntoViewIfNeeded();
     await option.click();
+  }
+
+  async selectMaNghiepVu(maNghiepVu: string): Promise<void> {
+    await this.selectDropdownByLabel('Mã nghiệp vụ', maNghiepVu);
   }
 
   async fillSearchFilters(filter: QuanLyGiaoDichFilter): Promise<void> {
@@ -115,6 +133,32 @@ export class QuanLyGiaoDichPage {
 
   async clickSearch(): Promise<void> {
     await this.timKiemButton.click();
+    await this.waitForTableLoaded();
+  }
+
+  async waitForTableLoaded(): Promise<void> {
+    const spinner = this.page.locator('.ant-table-wrapper .ant-spin-spinning');
+    await spinner.waitFor({ state: 'hidden', timeout: 20000 }).catch(() => {});
+  }
+
+  async getTransactionStatuses(): Promise<TransactionStatusRow[]> {
+    await this.waitForTableLoaded();
+    return this.page.evaluate(() => {
+      const headers = Array.from(document.querySelectorAll('table thead th')).map((th) =>
+        (th.textContent || '').trim().toLowerCase()
+      );
+      const statusIdx = headers.findIndex((h) => h === 'trạng thái');
+      const codeIdx = headers.findIndex((h) => h === 'mã giao dịch');
+
+      return Array.from(document.querySelectorAll('tbody.ant-table-tbody tr.ant-table-row')).map((tr, index) => {
+        const cells = Array.from(tr.querySelectorAll('td')).map((td) => (td.textContent || '').trim());
+        return {
+          rowNumber: index + 1,
+          maGiaoDich: codeIdx >= 0 ? cells[codeIdx] || '' : '',
+          trangThai: statusIdx >= 0 ? cells[statusIdx] || '' : '',
+        };
+      });
+    });
   }
 
   async clickReset(): Promise<void> {
