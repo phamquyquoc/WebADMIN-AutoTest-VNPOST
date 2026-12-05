@@ -1,5 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test';
 import { LoginPage } from '../login/login.page';
+import { DichVuThuHoPage } from './dich-vu-tcbc/dich-vu-thu-ho.page';
 import { HoatDongDichVuPage } from './hoat-dong-dich-vu/hoat-dong-dich-vu.page';
 
 export interface BaoCaoThongKeLoginOptions {
@@ -19,7 +20,10 @@ export class BaoCaoThongKePage {
   readonly loginPage: LoginPage;
   readonly sidebar: Locator;
   readonly hoatDongDichVuMenuItem: Locator;
+  readonly dichVuTcbcSubmenu: Locator;
+  readonly dichVuThuHoMenuItem: Locator;
   readonly hoatDongDichVu: HoatDongDichVuPage;
+  readonly dichVuThuHo: DichVuThuHoPage;
 
   constructor(page: Page) {
     this.page = page;
@@ -28,7 +32,15 @@ export class BaoCaoThongKePage {
     this.hoatDongDichVuMenuItem = page
       .locator('.ant-menu-item a[href="/pp-report/bc_hd_dich_vu"]')
       .first();
+    this.dichVuTcbcSubmenu = page
+      .locator('.ant-menu-submenu-title')
+      .filter({ hasText: /Dịch vụ TCBC/i })
+      .first();
+    this.dichVuThuHoMenuItem = page
+      .locator('.ant-menu-item a[href="/pp-report/bc_dich_vu/thu_ho"]')
+      .first();
     this.hoatDongDichVu = new HoatDongDichVuPage(page);
+    this.dichVuThuHo = new DichVuThuHoPage(page);
   }
 
   async login(options: BaoCaoThongKeLoginOptions): Promise<void> {
@@ -54,5 +66,25 @@ export class BaoCaoThongKePage {
     await expect(this.sidebar).toBeVisible({ timeout: 20000 });
     await this.hoatDongDichVu.expectLoaded();
     return this.hoatDongDichVu;
+  }
+
+  async gotoDichVuThuHo(): Promise<DichVuThuHoPage> {
+    if (!this.page.url().includes(DichVuThuHoPage.PATH)) {
+      if (await this.sidebar.isVisible().catch(() => false)) {
+        if (!(await this.dichVuThuHoMenuItem.isVisible().catch(() => false))) {
+          await this.dichVuTcbcSubmenu.click().catch(() => {});
+        }
+        if (await this.dichVuThuHoMenuItem.isVisible().catch(() => false)) {
+          await this.dichVuThuHoMenuItem.click();
+        } else {
+          await this.page.goto(DichVuThuHoPage.PATH, { waitUntil: 'domcontentloaded' });
+        }
+      } else {
+        await this.page.goto(DichVuThuHoPage.PATH, { waitUntil: 'domcontentloaded' });
+      }
+    }
+    await expect(this.sidebar).toBeVisible({ timeout: 20000 });
+    await this.dichVuThuHo.expectLoaded();
+    return this.dichVuThuHo;
   }
 }
