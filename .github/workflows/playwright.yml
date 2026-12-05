@@ -25,8 +25,19 @@ on:
           - impact
           - qlgd-impact
           - cth-qlgd-impact
+          - bctk-hddv-impact
       ma_nghiep_vu:
         description: 'Mã nghiệp vụ cần lọc cho QLGD Impact (để trống nếu chọn Tất cả)'
+        required: false
+        default: ''
+        type: string
+      tu_ngay:
+        description: 'Từ ngày (DD/MM/YYYY) cho BCTK Hoạt động dịch vụ (để trống giữ mặc định)'
+        required: false
+        default: ''
+        type: string
+      den_ngay:
+        description: 'Đến ngày (DD/MM/YYYY) cho BCTK Hoạt động dịch vụ (để trống giữ mặc định)'
         required: false
         default: ''
         type: string
@@ -42,6 +53,8 @@ jobs:
       TEST_ENV: ${{ inputs.env || 'stg' }}
       TEST_SUITE: ${{ inputs.suite || 'all' }}
       MA_NGHIEP_VU: ${{ inputs.ma_nghiep_vu || '' }}
+      TU_NGAY: ${{ inputs.tu_ngay || '' }}
+      DEN_NGAY: ${{ inputs.den_ngay || '' }}
       TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
       TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
       TEST_OTP: ${{ secrets.TEST_OTP }}
@@ -85,6 +98,9 @@ jobs:
               ;;
             cth-qlgd-impact)
               node scripts/run-env.js "$TEST_ENV" tests/impact/cong-thu-ho-qlgd.impact.spec.ts
+              ;;
+            bctk-hddv-impact)
+              node scripts/run-env.js "$TEST_ENV" tests/impact/bao-cao-thong-ke-hddv.impact.spec.ts
               ;;
             *)
               node scripts/run-env.js "$TEST_ENV"
