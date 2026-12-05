@@ -61,6 +61,12 @@ npm run impact:bctk:hddv:stg
 npm run impact:bctk:hddv:prod
 # (Thêm :headed để mở trình duyệt, ví dụ: npm run impact:bctk:hddv:stg:headed)
 
+# Chạy riêng check ảnh hưởng Dịch vụ thu hộ (Dịch vụ TCBC) — Báo cáo thống kê (BCTK)
+npm run impact:bctk:dvtcbc:dvth:dev
+npm run impact:bctk:dvtcbc:dvth:stg
+npm run impact:bctk:dvtcbc:dvth:prod
+# (Thêm :headed để mở trình duyệt, ví dụ: npm run impact:bctk:dvtcbc:dvth:stg:headed)
+
 # Truyền thẳng Mã nghiệp vụ trên 1 dòng (không cần chờ hỏi)
 npm run impact:vhdv:qlgd:stg -- --ma-nghiep-vu=1311
 npm run impact:cth:qlgd:stg -- --ma-nghiep-vu=1311

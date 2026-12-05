@@ -26,6 +26,7 @@ on:
           - qlgd-impact
           - cth-qlgd-impact
           - bctk-hddv-impact
+          - bctk-dvtcbc-dvth-impact
       ma_nghiep_vu:
         description: 'Mã nghiệp vụ cần lọc cho QLGD Impact (để trống nếu chọn Tất cả)'
         required: false
@@ -101,6 +102,9 @@ jobs:
               ;;
             bctk-hddv-impact)
               node scripts/run-env.js "$TEST_ENV" tests/impact/bao-cao-thong-ke-hddv.impact.spec.ts
+              ;;
+            bctk-dvtcbc-dvth-impact)
+              node scripts/run-env.js "$TEST_ENV" tests/impact/bao-cao-thong-ke-dvtcbc-dvth.impact.spec.ts
               ;;
             *)
               node scripts/run-env.js "$TEST_ENV"
