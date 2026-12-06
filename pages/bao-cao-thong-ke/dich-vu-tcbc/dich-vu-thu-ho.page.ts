@@ -132,6 +132,19 @@ export class DichVuThuHoPage {
     await expect(this.totalRecordsText).toBeVisible({ timeout: 20000 });
     return (await this.totalRecordsText.innerText()).trim();
   }
+
+  async getTotalRecordsCount(): Promise<number> {
+    const text = await this.getTotalRecordsText();
+    const match = text.match(/Tổng số bản ghi:\s*([\d.,]+)/i);
+    if (!match) {
+      throw new Error(`Không đọc được số bản ghi từ chuỗi: "${text}"`);
+    }
+    return Number(match[1].replace(/[.,]/g, ''));
+  }
+
+  async getSelectedDate(): Promise<string> {
+    return (await this.chonNgayInput.inputValue()).trim();
+  }
 }
 
 function escapeRegex(value: string): string {
