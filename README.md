@@ -55,6 +55,12 @@ npm run impact:cth:qlgd:stg
 npm run impact:cth:qlgd:prod
 # (Thêm :headed để mở trình duyệt, ví dụ: npm run impact:cth:qlgd:stg:headed)
 
+# Chạy riêng check ảnh hưởng Danh sách sự vụ (Quản lý sự vụ) — Cổng thu hộ (CTH)
+npm run impact:cth:qlsv:dssv:dev
+npm run impact:cth:qlsv:dssv:stg
+npm run impact:cth:qlsv:dssv:prod
+# (Thêm :headed để mở trình duyệt, ví dụ: npm run impact:cth:qlsv:dssv:stg:headed)
+
 # Chạy riêng check ảnh hưởng Hoạt động dịch vụ — Báo cáo thống kê (BCTK)
 npm run impact:bctk:hddv:dev
 npm run impact:bctk:hddv:stg

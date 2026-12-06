@@ -25,6 +25,7 @@ on:
           - impact
           - qlgd-impact
           - cth-qlgd-impact
+          - cth-qlsv-dssv-impact
           - bctk-hddv-impact
           - bctk-dvtcbc-dvth-impact
       ma_nghiep_vu:
@@ -99,6 +100,9 @@ jobs:
               ;;
             cth-qlgd-impact)
               node scripts/run-env.js "$TEST_ENV" tests/impact/cong-thu-ho-qlgd.impact.spec.ts
+              ;;
+            cth-qlsv-dssv-impact)
+              node scripts/run-env.js "$TEST_ENV" tests/impact/cong-thu-ho-qlsv-dssv.impact.spec.ts
               ;;
             bctk-hddv-impact)
               node scripts/run-env.js "$TEST_ENV" tests/impact/bao-cao-thong-ke-hddv.impact.spec.ts

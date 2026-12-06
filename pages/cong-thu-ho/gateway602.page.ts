@@ -1,6 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test';
 import { LoginPage } from '../login/login.page';
 import { CongThuHoQuanLyGiaoDichPage } from './quan-ly-giao-dich/quan-ly-giao-dich.page';
+import { DanhSachSuVuPage } from './quan-ly-su-vu/danh-sach-su-vu.page';
 
 export interface Gateway602LoginOptions {
   username: string;
@@ -21,7 +22,10 @@ export class Gateway602Page {
   readonly brandHeading: Locator;
   readonly sidebarMenu: Locator;
   readonly quanLyGiaoDichMenuItem: Locator;
+  readonly quanLySuVuSubmenu: Locator;
+  readonly danhSachSuVuMenuItem: Locator;
   readonly quanLyGiaoDich: CongThuHoQuanLyGiaoDichPage;
+  readonly danhSachSuVu: DanhSachSuVuPage;
 
   constructor(page: Page) {
     this.page = page;
@@ -32,7 +36,15 @@ export class Gateway602Page {
     this.quanLyGiaoDichMenuItem = page
       .locator('.ant-menu-item a[href*="/pp-mc/quan_ly_giao_dich"]')
       .first();
+    this.quanLySuVuSubmenu = page
+      .locator('.ant-menu-submenu-title')
+      .filter({ hasText: /Quản lý sự vụ/i })
+      .first();
+    this.danhSachSuVuMenuItem = page
+      .locator('.ant-menu-item a[href*="/pp-mc/quan_ly_su_vu/danh_sach_su_vu"]')
+      .first();
     this.quanLyGiaoDich = new CongThuHoQuanLyGiaoDichPage(page);
+    this.danhSachSuVu = new DanhSachSuVuPage(page);
   }
 
   async openLogin(): Promise<void> {
@@ -74,6 +86,25 @@ export class Gateway602Page {
     }
     await this.quanLyGiaoDich.expectLoaded();
     return this.quanLyGiaoDich;
+  }
+
+  async gotoDanhSachSuVu(): Promise<DanhSachSuVuPage> {
+    if (!this.page.url().includes(DanhSachSuVuPage.PATH)) {
+      if (await this.sidebarMenu.isVisible().catch(() => false)) {
+        if (!(await this.danhSachSuVuMenuItem.isVisible().catch(() => false))) {
+          await this.quanLySuVuSubmenu.click().catch(() => {});
+        }
+        if (await this.danhSachSuVuMenuItem.isVisible().catch(() => false)) {
+          await this.danhSachSuVuMenuItem.click();
+        } else {
+          await this.page.goto(DanhSachSuVuPage.PATH, { waitUntil: 'domcontentloaded' });
+        }
+      } else {
+        await this.page.goto(DanhSachSuVuPage.PATH, { waitUntil: 'domcontentloaded' });
+      }
+    }
+    await this.danhSachSuVu.expectLoaded();
+    return this.danhSachSuVu;
   }
 }
 
