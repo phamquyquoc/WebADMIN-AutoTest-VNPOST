@@ -112,6 +112,88 @@ export class QuanLyGiaoDichPage {
     await this.selectDropdownByLabel('Mã nghiệp vụ', maNghiepVu);
   }
 
+  async fillDate(dateInput: Locator, dateValue: string): Promise<void> {
+    const currentValue = (await dateInput.inputValue()).trim();
+    if (currentValue === dateValue) {
+      return;
+    }
+
+    await dateInput.click();
+    const calendarContainer = this.page.locator('.ant-calendar-picker-container:visible').first();
+    const calendarInput = calendarContainer.locator('input.ant-calendar-input').first();
+
+    const isEditable =
+      (await calendarInput.isVisible({ timeout: 3000 }).catch(() => false)) &&
+      (await calendarInput.isEditable().catch(() => false));
+
+    if (isEditable) {
+      await calendarInput.fill('');
+      await calendarInput.fill(dateValue);
+      await calendarInput.press('Enter');
+      await this.page.keyboard.press('Escape');
+    } else {
+      // Chọn trực tiếp trên popup lịch khi ant-calendar-input bị readonly="true"
+      const [dayStr, monthStr, yearStr] = dateValue.split('/');
+      const targetDay = Number(dayStr);
+      const targetMonth = Number(monthStr);
+      const targetYear = Number(yearStr);
+
+      for (let step = 0; step < 36; step++) {
+        const yearText = (await calendarContainer.locator('.ant-calendar-year-select').innerText()).trim();
+        const monthText = (await calendarContainer.locator('.ant-calendar-month-select').innerText()).trim();
+        const displayedYear = Number(yearText.replace(/\D/g, ''));
+        const displayedMonth = Number(monthText.replace(/\D/g, ''));
+
+        if (displayedYear === targetYear && displayedMonth === targetMonth) {
+          break;
+        }
+        if (displayedYear > targetYear) {
+          await calendarContainer.locator('.ant-calendar-prev-year-btn').click();
+        } else if (displayedYear < targetYear) {
+          await calendarContainer.locator('.ant-calendar-next-year-btn').click();
+        } else if (displayedMonth > targetMonth) {
+          await calendarContainer.locator('.ant-calendar-prev-month-btn').click();
+        } else {
+          await calendarContainer.locator('.ant-calendar-next-month-btn').click();
+        }
+      }
+
+      const dayCell = calendarContainer
+        .locator('td.ant-calendar-cell:not(.ant-calendar-last-month-cell):not(.ant-calendar-next-month-btn-day) .ant-calendar-date')
+        .filter({ hasText: new RegExp(`^${targetDay}$`) })
+        .first();
+      await dayCell.click();
+    }
+
+    await calendarContainer.waitFor({ state: 'hidden', timeout: 5000 }).catch(async () => {
+      await this.page.keyboard.press('Escape');
+    });
+    await expect(dateInput).toHaveValue(dateValue, { timeout: 5000 });
+  }
+
+  async fillDateRange(tuNgay?: string, denNgay?: string): Promise<void> {
+    if (tuNgay) {
+      await this.fillDate(this.tuNgayInput, tuNgay);
+    }
+    if (denNgay) {
+      await this.fillDate(this.denNgayInput, denNgay);
+    }
+  }
+
+  async getTotalRecordsText(): Promise<string> {
+    await expect(this.totalRecordsText).toBeVisible({ timeout: 20000 });
+    return (await this.totalRecordsText.innerText()).trim();
+  }
+
+  async getTotalRecordsCount(): Promise<number> {
+    const text = await this.getTotalRecordsText();
+    const match = text.match(/Tổng số bản ghi:\s*([\d.,]+)/i);
+    if (!match) {
+      throw new Error(`Không đọc được số bản ghi từ chuỗi: "${text}"`);
+    }
+    return Number(match[1].replace(/[.,]/g, ''));
+  }
+
   async fillSearchFilters(filter: QuanLyGiaoDichFilter): Promise<void> {
     if (filter.maGiaoDich !== undefined) await this.maGiaoDichInput.fill(filter.maGiaoDich);
     if (filter.soDienThoai !== undefined) await this.soDienThoaiInput.fill(filter.soDienThoai);
